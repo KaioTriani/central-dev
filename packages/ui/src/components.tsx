@@ -90,8 +90,8 @@ export interface StatProps {
   label: string;
   /** null = sem dado. Mostra "n/d", nunca zero inventado. */
   value: number | string | null;
-  unit?: string;
-  hint?: string;
+  unit?: string | undefined;
+  hint?: string | undefined;
   size?: 'md' | 'xl';
 }
 
@@ -212,7 +212,7 @@ export function DataTable<Row>({
 // ---------------------------------------------------------------------------
 export interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
-  hint?: string;
+  hint?: string | undefined;
   error?: string;
 }
 

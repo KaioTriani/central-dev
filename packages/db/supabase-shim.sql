@@ -25,3 +25,10 @@ $$;
 
 grant usage on schema auth to anon, authenticated, service_role;
 grant execute on function auth.uid() to anon, authenticated, service_role;
+
+-- Privilégios padrão do Supabase: toda tabela nova em public nasce com ALL para anon e
+-- authenticated. Só o RLS (e os REVOKE das migrações) segura o acesso.
+alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
+alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
+grant usage on schema public to anon, authenticated, service_role;

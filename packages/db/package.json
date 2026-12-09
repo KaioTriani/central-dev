@@ -11,15 +11,20 @@
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
-    "gen:grants": "tsx scripts/gen-grants.ts"
+    "gen:grants": "tsx scripts/gen-grants.ts",
+    "migrate": "tsx scripts/migrate.ts",
+    "seed:demo": "tsx scripts/seed-demo.ts",
+    "member:add": "tsx scripts/add-member.ts"
   },
   "dependencies": {
     "@central/domain": "workspace:*",
-    "@central/permissions": "workspace:*"
+    "@central/permissions": "workspace:*",
+    "pg": "^8.23.1"
   },
   "devDependencies": {
     "@central/config": "workspace:*",
     "@electric-sql/pglite": "^0.6.3",
-    "tsx": "^4.23.15"
+    "tsx": "^4.23.15",
+    "@types/pg": "^8.23.1"
   }
 }

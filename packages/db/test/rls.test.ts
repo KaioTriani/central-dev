@@ -133,6 +133,26 @@ describe('isolamento entre clubes', () => {
     expect(outcome && !outcome.ok && outcome.code).toBe('42501');
   });
 
+  it('visitante sem login não tem privilégio em nenhuma tabela ou visão', async () => {
+    const r = await db.query<{ relname: string }>(`
+      select c.relname from pg_class c
+      where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'v')
+        and (has_table_privilege('anon', c.oid, 'select') or has_table_privilege('anon', c.oid, 'insert')
+          or has_table_privilege('anon', c.oid, 'update') or has_table_privilege('anon', c.oid, 'delete'))`);
+    expect(r.rows.map((x) => x.relname)).toEqual([]);
+  });
+
+  it('usuário logado não escreve direto em auditoria, logs e planos', async () => {
+    const r = await db.query<{ relname: string }>(`
+      select c.relname from pg_class c
+      where c.relnamespace = 'public'::regnamespace
+        and c.relname in ('audit_log', 'access_logs', 'plans', 'sports', 'subscriptions', 'platform_admins')
+        and (has_table_privilege('authenticated', c.oid, 'insert')
+          or has_table_privilege('authenticated', c.oid, 'update')
+          or has_table_privilege('authenticated', c.oid, 'delete'))`);
+    expect(r.rows.map((x) => x.relname)).toEqual([]);
+  });
+
   it('membro suspenso perde o acesso', async () => {
     await db.query(`update public.memberships set status = 'suspenso' where user_id = $1`, [
       a.users.observador,

@@ -1,9 +1,11 @@
 'use client';
 
 import { DemoBanner, themeToCssVars, type ThemeTokens } from '@central/ui';
+import { signOut } from '@/app/entrar/actions';
 import {
   CalendarDays,
   LayoutDashboard,
+  LogOut,
   Settings,
   Shield,
   Swords,
@@ -63,7 +65,16 @@ function Crest({ club, size }: { club: ClubIdentity; size: number }) {
  * Moldura da área do clube: barra lateral no desktop, barra inferior no celular
  * (uso com uma mão, alvos de 56 px). Aplica o tema do clube via variáveis CSS.
  */
-export function AppShell({ club, children }: { club: ClubIdentity; children: ReactNode }) {
+export function AppShell({
+  club,
+  roleLabel,
+  children,
+}: {
+  club: ClubIdentity;
+  /** perfil do usuário neste clube, mostrado no rodapé da barra lateral */
+  roleLabel?: string;
+  children: ReactNode;
+}) {
   const pathname = usePathname();
   const items = navFor(club.slug);
   const isActive = (href: string) =>
@@ -111,6 +122,20 @@ export function AppShell({ club, children }: { club: ClubIdentity; children: Rea
               );
             })}
           </nav>
+          {roleLabel && (
+            <div className="mt-auto flex items-center justify-between gap-2 border-t border-line px-4 py-3">
+              <span className="eyebrow truncate">{roleLabel}</span>
+              <form action={signOut}>
+                <button
+                  type="submit"
+                  className="flex min-h-11 items-center gap-2 text-sm text-muted hover:text-text"
+                >
+                  <LogOut size={16} aria-hidden />
+                  Sair
+                </button>
+              </form>
+            </div>
+          )}
         </aside>
 
         {/* Cabeçalho compacto (celular) */}
