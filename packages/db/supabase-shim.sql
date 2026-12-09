@@ -11,7 +11,8 @@ create schema if not exists auth;
 
 create table if not exists auth.users (
   id uuid primary key,
-  email text unique
+  email text unique,
+  last_sign_in_at timestamptz
 );
 
 -- Mesmo comportamento do Supabase: lê o "sub" do JWT da requisição.

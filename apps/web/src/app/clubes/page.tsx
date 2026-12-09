@@ -24,7 +24,8 @@ export default async function ClubsPage() {
     const t = Array.isArray(m.tenants) ? m.tenants[0] : m.tenants;
     return t && isRole(m.role) ? [{ ...t, role: m.role }] : [];
   });
-  if (clubs.length === 1 && clubs[0]) redirect(`/${clubs[0].slug}`);
+  const { data: isPlatformAdmin } = await supabase.rpc('is_platform_admin');
+  if (clubs.length === 1 && clubs[0] && !isPlatformAdmin) redirect(`/${clubs[0].slug}`);
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center gap-6 p-6">
@@ -53,6 +54,11 @@ export default async function ClubsPage() {
             </li>
           ))}
         </ul>
+      )}
+      {isPlatformAdmin === true && (
+        <Link href="/admin" className="text-sm text-accent underline underline-offset-4">
+          Painel da plataforma
+        </Link>
       )}
       <form action={signOut}>
         <button

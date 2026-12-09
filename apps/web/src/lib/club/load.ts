@@ -10,6 +10,8 @@ export interface ClubContext {
   club: ClubIdentity & { id: string };
   role: Role;
   userId: string;
+  /** acesso temporário de suporte do super-admin (sem vínculo de membro) */
+  support: { expiresAt: string; reason: string } | null;
 }
 
 /**
@@ -43,16 +45,35 @@ export const loadClub = cache(async (slug: string): Promise<ClubContext> => {
     .eq('user_id', user.id)
     .eq('status', 'ativo')
     .maybeSingle();
-  if (!membership || !isRole(membership.role)) notFound();
+  let role: Role | null = membership && isRole(membership.role) ? membership.role : null;
+  let support: ClubContext['support'] = null;
+  if (!role) {
+    const { data: grant } = await supabase
+      .from('support_grants')
+      .select('role, reason, expires_at')
+      .eq('tenant_id', tenant.id)
+      .eq('admin_user_id', user.id)
+      .is('revoked_at', null)
+      .gt('expires_at', new Date().toISOString())
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (grant && isRole(grant.role)) {
+      role = grant.role;
+      support = { expiresAt: grant.expires_at as string, reason: grant.reason as string };
+    }
+  }
+  if (!role) notFound();
 
   // Admin vê dados pessoais de menores: verificação em duas etapas obrigatória (plano, tarefa 15).
-  if (membership.role === 'admin' && aal?.currentLevel !== 'aal2') {
+  if ((role === 'admin' || support) && aal?.currentLevel !== 'aal2') {
     redirect(`/conta/seguranca?obrigatorio=1&voltar=/${slug}`);
   }
 
   return {
     userId: user.id,
-    role: membership.role,
+    role,
+    support,
     club: {
       id: tenant.id,
       slug: tenant.slug,
