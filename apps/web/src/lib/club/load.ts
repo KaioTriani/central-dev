@@ -23,6 +23,12 @@ export const loadClub = cache(async (slug: string): Promise<ClubContext> => {
   } = await supabase.auth.getUser();
   if (!user) redirect(`/entrar?voltar=/${slug}`);
 
+  // Quem tem segundo fator precisa confirmá-lo nesta sessão antes de ver dados do clube.
+  const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (aal?.nextLevel === 'aal2' && aal.currentLevel !== 'aal2') {
+    redirect(`/entrar/verificar?voltar=/${slug}`);
+  }
+
   const { data: tenant } = await supabase
     .from('tenants')
     .select('id, slug, name, short_name, crest_url, is_demo, theme')
@@ -38,6 +44,11 @@ export const loadClub = cache(async (slug: string): Promise<ClubContext> => {
     .eq('status', 'ativo')
     .maybeSingle();
   if (!membership || !isRole(membership.role)) notFound();
+
+  // Admin vê dados pessoais de menores: verificação em duas etapas obrigatória (plano, tarefa 15).
+  if (membership.role === 'admin' && aal?.currentLevel !== 'aal2') {
+    redirect(`/conta/seguranca?obrigatorio=1&voltar=/${slug}`);
+  }
 
   return {
     userId: user.id,

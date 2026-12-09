@@ -14,6 +14,7 @@ import { PageHeader } from '@/components/page-header';
 import {
   addToSquad,
   anonymizeAthlete,
+  cancelConsentLink,
   leaveSquad,
   registerConsent,
   revokeConsent,
@@ -21,6 +22,7 @@ import {
 } from '@/lib/athletes/actions';
 import { loadClub } from '@/lib/club/load';
 import { createSupabaseServer } from '@/lib/supabase/server';
+import { ConsentLinkForm } from './consent-link-form';
 
 export const metadata = { title: 'Atleta' };
 
@@ -104,7 +106,7 @@ export default async function AthletePage({
     manageSquad
       ? supabase.from('squads').select('id, name').eq('tenant_id', club.id).order('name')
       : Promise.resolve({ data: null }),
-    seePersonal
+    can(role, 'club.audit.view')
       ? supabase
           .from('access_logs')
           .select('id, action, at')
@@ -113,6 +115,18 @@ export default async function AthletePage({
           .limit(10)
       : Promise.resolve({ data: null }),
   ]);
+
+  const { data: links } = manageConsent
+    ? await supabase
+        .from('consent_requests')
+        .select('id, scopes, expires_at')
+        .eq('athlete_id', id)
+        .is('used_at', null)
+        .is('cancelled_at', null)
+        .gt('expires_at', new Date().toISOString())
+        .order('created_at', { ascending: false })
+    : { data: null };
+  const pendingLinks = (links ?? []) as { id: string; scopes: string[]; expires_at: string }[];
 
   // Toda abertura de dados pessoais fica registrada (LGPD).
   if (seePersonal)
@@ -271,6 +285,45 @@ export default async function AthletePage({
                   : []),
               ]}
             />
+            {manageConsent && pendingLinks.length > 0 && (
+              <div className="flex flex-col gap-2 border-t border-line pt-4 text-sm">
+                <p className="eyebrow">Links aguardando resposta</p>
+                <ul className="flex flex-col divide-y divide-line">
+                  {pendingLinks.map((l) => (
+                    <li key={l.id} className="flex items-center justify-between gap-3 py-2">
+                      <span>
+                        {l.scopes.map((sc) => SCOPE_LABELS[sc] ?? sc).join(', ')}
+                        <span className="block text-muted">
+                          expira em {fmtDateTime(l.expires_at)}
+                        </span>
+                      </span>
+                      <form action={cancelConsentLink.bind(null, slug, l.id)}>
+                        <button type="submit" className="min-h-11 text-sm text-danger">
+                          Cancelar link
+                        </button>
+                      </form>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {manageConsent && guardianRows.length > 0 && (
+              <details className="border-t border-line pt-4">
+                <summary className="cursor-pointer text-sm font-semibold uppercase tracking-[0.06em] text-accent">
+                  Enviar link ao responsável
+                </summary>
+                <div className="pt-4">
+                  <ConsentLinkForm
+                    slug={slug}
+                    athleteId={id}
+                    athleteName={
+                      athlete.display_name ?? athlete.full_name.split(' ')[0] ?? athlete.full_name
+                    }
+                    guardians={guardianRows.map((g) => ({ id: g.id, name: g.full_name }))}
+                  />
+                </div>
+              </details>
+            )}
             {manageConsent && (
               <details className="border-t border-line pt-4">
                 <summary className="cursor-pointer text-sm font-semibold uppercase tracking-[0.06em] text-accent">
@@ -420,7 +473,7 @@ export default async function AthletePage({
         </Panel>
       </div>
 
-      {seePersonal && (
+      {can(role, 'club.audit.view') && (
         <Panel title="Últimos acessos aos dados pessoais">
           {(logs.data ?? []).length === 0 ? (
             <p className="text-sm text-muted">Nenhum acesso anterior registrado.</p>

@@ -15,14 +15,24 @@ export default async function ClubPage({ params }: { params: Promise<{ slug: str
   return (
     <div className="flex flex-col gap-6">
       <PageHeader eyebrow="Clube" title={club.name}>
-        {can(role, 'club.members.manage') && (
-          <Link
-            href={`/${slug}/clube/membros`}
-            className="inline-flex min-h-11 items-center border border-line px-4 text-sm font-semibold uppercase tracking-[0.06em] hover:border-muted"
-          >
-            Membros e convites
-          </Link>
-        )}
+        <div className="flex flex-wrap gap-2">
+          {can(role, 'club.audit.view') && (
+            <Link
+              href={`/${slug}/clube/auditoria`}
+              className="inline-flex min-h-11 items-center border border-line px-4 text-sm font-semibold uppercase tracking-[0.06em] hover:border-muted"
+            >
+              Auditoria
+            </Link>
+          )}
+          {can(role, 'club.members.manage') && (
+            <Link
+              href={`/${slug}/clube/membros`}
+              className="inline-flex min-h-11 items-center border border-line px-4 text-sm font-semibold uppercase tracking-[0.06em] hover:border-muted"
+            >
+              Membros e convites
+            </Link>
+          )}
+        </div>
       </PageHeader>
 
       {can(role, 'club.settings.edit') && (

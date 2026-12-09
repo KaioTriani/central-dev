@@ -168,6 +168,13 @@ export async function seedTenant(db: PGlite, label: string): Promise<SeededTenan
     method: 'termo_digitalizado',
     terms_version: 'teste-1',
   });
+  await insert('consent_requests', {
+    athlete_id: athleteId,
+    guardian_id: guardianId,
+    token_hash: `hash-fixture-${slug}`,
+    scopes: '{imagem_interna}',
+    terms_version: 'teste-1',
+  });
   const squadId = await insert('squads', {
     season_id: seasonId,
     category_id: categoryId,

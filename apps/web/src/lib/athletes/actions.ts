@@ -5,6 +5,7 @@ import { can } from '@central/permissions';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { loadClub } from '@/lib/club/load';
+import { appUrl } from '@/lib/env';
 import { createSupabaseServer } from '@/lib/supabase/server';
 
 export interface ActionState {
@@ -220,4 +221,54 @@ export async function anonymizeAthlete(
   if (error) return { kind: 'error', message: 'Não foi possível concluir.' };
   revalidatePath(`/${slug}`, 'layout');
   redirect(`/${slug}/elenco`);
+}
+
+export interface LinkState extends ActionState {
+  url?: string;
+}
+
+export async function createConsentLink(
+  slug: string,
+  athleteId: string,
+  _prev: LinkState,
+  form: FormData,
+): Promise<LinkState> {
+  const { role } = await loadClub(slug);
+  if (!can(role, 'athletes.consent.manage')) return { kind: 'error', message: 'Sem permissão.' };
+  const guardianId = text(form, 'guardian_id');
+  const scopes = form.getAll('scopes').map(String);
+  const termsVersion = text(form, 'terms_version');
+  if (!guardianId) return { kind: 'error', message: 'Escolha o responsável.' };
+  if (!scopes.length || !scopes.every((s) => (CONSENT_SCOPES as readonly string[]).includes(s))) {
+    return { kind: 'error', message: 'Marque ao menos uma finalidade.' };
+  }
+  if (!termsVersion) return { kind: 'error', message: 'Informe a versão do termo.' };
+
+  const supabase = await createSupabaseServer();
+  const { data, error } = await supabase.rpc('create_consent_request', {
+    p_athlete: athleteId,
+    p_guardian: guardianId,
+    p_scopes: scopes,
+    p_terms_version: termsVersion,
+  });
+  if (error || !data) return { kind: 'error', message: 'Não foi possível gerar o link.' };
+  revalidatePath(`/${slug}`, 'layout');
+  return {
+    kind: 'ok',
+    message: 'Link gerado. Vale por 7 dias e só uma vez.',
+    url: `${appUrl()}/consentimento/${String(data)}`,
+  };
+}
+
+export async function cancelConsentLink(slug: string, requestId: string) {
+  const { club, role } = await loadClub(slug);
+  if (!can(role, 'athletes.consent.manage')) return;
+  const supabase = await createSupabaseServer();
+  await supabase
+    .from('consent_requests')
+    .update({ cancelled_at: new Date().toISOString() })
+    .eq('id', requestId)
+    .eq('tenant_id', club.id)
+    .is('used_at', null);
+  revalidatePath(`/${slug}`, 'layout');
 }

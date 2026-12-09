@@ -1,7 +1,7 @@
 'use client';
 
 import { Button } from '@central/ui';
-import { useActionState, type ReactNode } from 'react';
+import { useActionState, useId, type ReactNode } from 'react';
 import type { ActionState } from '@/lib/athletes/actions';
 import { keepValuesOnSubmit } from '@/components/forms/use-keep-values';
 
@@ -61,7 +61,7 @@ export function SelectField({
   placeholder?: string;
   defaultValue?: string;
 }) {
-  const id = `sel-${name}`;
+  const id = `sel-${name}-${useId()}`;
   return (
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="eyebrow text-text">

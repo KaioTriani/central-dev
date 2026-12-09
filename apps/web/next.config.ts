@@ -16,6 +16,15 @@ const config: NextConfig = {
         ],
       },
       {
+        // o token do link de consentimento nunca vaza em Referer nem é indexado
+        source: '/consentimento/:path*',
+        headers: [
+          { key: 'Referrer-Policy', value: 'no-referrer' },
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+          { key: 'Cache-Control', value: 'no-store' },
+        ],
+      },
+      {
         source: '/sw.js',
         headers: [{ key: 'Cache-Control', value: 'no-cache' }],
       },

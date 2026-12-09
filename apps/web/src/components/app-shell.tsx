@@ -125,6 +125,12 @@ export function AppShell({
           {roleLabel && (
             <div className="mt-auto flex items-center justify-between gap-2 border-t border-line px-4 py-3">
               <span className="eyebrow truncate">{roleLabel}</span>
+              <Link
+                href="/conta/seguranca"
+                className="flex min-h-11 items-center text-xs text-muted underline-offset-4 hover:underline"
+              >
+                Segurança
+              </Link>
               <form action={signOut}>
                 <button
                   type="submit"
