@@ -64,4 +64,3 @@ No GitHub, o job `e2e` só roda se os segredos `E2E_SUPABASE_URL`, `E2E_SUPABASE
 ## Super-admin
 
 `pnpm --filter @central/db member:add <email> --super-admin` (a pessoa precisa ter entrado uma vez). O painel fica em `/admin` e exige verificação em duas etapas.
-
