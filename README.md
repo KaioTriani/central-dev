@@ -49,8 +49,19 @@ Copie `.env.example` para `apps/web/.env.local` e preencha. Segredos nunca entra
 
 ## Licenças
 
-`pnpm licenses` falha se alguma dependência for AGPL, GPL, SSPL, não comercial ou de licença desconhecida ([ADR 0008](docs/adr/0008-modelos-licenca-permissiva.md)). O relatório completo fica em `licenses-report.txt`.
+`pnpm run licenses` falha se alguma dependência for AGPL, GPL, SSPL, não comercial ou de licença desconhecida ([ADR 0008](docs/adr/0008-modelos-licenca-permissiva.md)). O relatório completo fica em `licenses-report.txt`.
 
 ## Deploy
 
 Ainda depende da escolha de hospedagem (ver `docs/perguntas.md`, itens 5 e 6). Proposta: web na Vercel (região `gru1`) ou VPS no Brasil, banco no Supabase `sa-east-1`. Passos detalhados entram aqui na tarefa 39 do plano da Fase 1.
+
+## Testes de ponta a ponta
+
+`pnpm --filter @central/web e2e` roda o Playwright contra o Supabase configurado em `apps/web/.env.local`. O teste cria os clubes `e2e-a` e `e2e-b` e contas `@e2e.central.invalid`, e apaga tudo no final. Use só com um projeto Supabase de teste, nunca com o de produção. Na primeira vez, instale o navegador com `pnpm --filter @central/web exec playwright install chromium`.
+
+No GitHub, o job `e2e` só roda se os segredos `E2E_SUPABASE_URL`, `E2E_SUPABASE_ANON_KEY` e `E2E_SUPABASE_SERVICE_ROLE_KEY` existirem.
+
+## Super-admin
+
+`pnpm --filter @central/db member:add <email> --super-admin` (a pessoa precisa ter entrado uma vez). O painel fica em `/admin` e exige verificação em duas etapas.
+
