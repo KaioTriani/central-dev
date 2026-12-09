@@ -11,3 +11,5 @@ playwright-report/
 test-results/
 licenses-report.txt
 next-env.d.ts
+
+e2e/.state.json

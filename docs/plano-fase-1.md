@@ -86,6 +86,18 @@ Cada tarefa vira um ou mais commits pequenos. "Pronto" significa: critério aten
 | 39 | Deploy de staging e produção (após resposta da hospedagem) com Supabase `sa-east-1` | URL de staging com o Clube Demo; produção com VF4 vazio; segredos só em variáveis de ambiente |
 | 40 | Demonstração ao Kaio e ao clube e coleta de ajustes | Lista de ajustes registrada; aprovação para iniciar a Fase 2 |
 
+## Situação em 09/12/2026
+
+Feito e testado (unitários, banco e Playwright): tarefas 1 a 38, com estas observações:
+- 21: as posições do futebol ficaram em `packages/domain/src/football.ts`; o pacote `packages/sports/football` com eventos entra na Fase 2.
+- 24: escudo do adversário ainda não tem campo de envio (aguarda upload de arquivos).
+- 25: a comissão técnica ainda não se liga a uma conta de usuário.
+- 29: a regra "pendente não entra em convocação" será aplicada quando a convocação existir (Fase 2).
+
+Pendente:
+- 39: deploy de staging e produção. Depende da escolha de hospedagem (perguntas 5 e 6) e de um projeto Supabase em `sa-east-1`.
+- 40: demonstração ao Kaio e ao clube.
+
 ## Estimativa
 
 Com uma pessoa em tempo integral: 4 a 6 semanas. Os blocos A a C são o caminho crítico; D e E podem andar em paralelo depois da tarefa 13.

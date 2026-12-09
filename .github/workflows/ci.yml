@@ -22,9 +22,43 @@ jobs:
       # Inclui os testes de banco: migrações, RLS e isolamento entre clubes rodam em
       # Postgres de verdade (PGlite, em memória), sem precisar de Docker.
       - run: pnpm test
-      - run: pnpm licenses
+      - run: pnpm run licenses
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: licenses-report
           path: licenses-report.txt
+
+  # Ponta a ponta contra um projeto Supabase de TESTE. Só roda quando os segredos do
+  # repositório existem (Settings > Secrets and variables > Actions); sem eles, é pulado.
+  e2e:
+    runs-on: ubuntu-latest
+    needs: check
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.E2E_SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.E2E_SUPABASE_ANON_KEY }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.E2E_SUPABASE_SERVICE_ROLE_KEY }}
+      NEXT_PUBLIC_APP_URL: http://localhost:3100
+    steps:
+      - id: gate
+        run: echo "ok=${{ secrets.E2E_SUPABASE_SERVICE_ROLE_KEY != '' }}" >> "$GITHUB_OUTPUT"
+      - if: steps.gate.outputs.ok == 'true'
+        uses: actions/checkout@v4
+      - if: steps.gate.outputs.ok == 'true'
+        uses: pnpm/action-setup@v4
+      - if: steps.gate.outputs.ok == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - if: steps.gate.outputs.ok == 'true'
+        run: pnpm install --frozen-lockfile
+      - if: steps.gate.outputs.ok == 'true'
+        run: pnpm --filter @central/web exec playwright install --with-deps chromium
+      - if: steps.gate.outputs.ok == 'true'
+        run: pnpm --filter @central/web e2e
+      - if: always() && steps.gate.outputs.ok == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report
