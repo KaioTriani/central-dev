@@ -3,6 +3,8 @@ import type { NextConfig } from 'next';
 const config: NextConfig = {
   transpilePackages: ['@central/domain', '@central/permissions', '@central/ui'],
   poweredByHeader: false,
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   async headers() {
     return [
       {

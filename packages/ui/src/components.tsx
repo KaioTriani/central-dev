@@ -213,7 +213,7 @@ export function DataTable<Row>({
 export interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
   hint?: string | undefined;
-  error?: string;
+  error?: string | undefined;
 }
 
 export function Field({ label, hint, error, className, id, ...rest }: FieldProps) {
