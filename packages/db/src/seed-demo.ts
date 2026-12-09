@@ -33,6 +33,13 @@ const FIRST_NAMES = [
 ] as const;
 const POSITIONS = ['GOL', 'LD', 'ZAG', 'ZAG', 'LE', 'VOL', 'MC', 'MEI', 'PD', 'PE', 'CA'] as const;
 
+/** Primeiro id retornado por um INSERT ... RETURNING id. */
+function idOf(result: { rows: { id: string }[] }): string {
+  const id = result.rows[0]?.id;
+  if (!id) throw new Error('INSERT não retornou id');
+  return id;
+}
+
 export class NotDemoTenantError extends Error {
   constructor(slug: string) {
     super(`O seed de demonstração só roda em clube com is_demo = true (recebido: ${slug}).`);
@@ -52,7 +59,7 @@ export async function seedDemo(db: Queryable, slug = DEMO_SLUG): Promise<{ tenan
       `insert into public.tenants (slug, name, short_name, is_demo) values ($1, 'Clube Demo', 'Demo', true) returning id`,
       [slug],
     );
-    tenantId = created.rows[0]!.id;
+    tenantId = idOf(created);
   }
 
   const already = await db.query<{ n: number }>(
@@ -78,7 +85,7 @@ export async function seedDemo(db: Queryable, slug = DEMO_SLUG): Promise<{ tenan
   const competition = await db.query<{ id: string }>(
     `insert into public.competitions (tenant_id, season_id, category_id, name, organizer)
      values ($1, $2, $3, 'Copa Demo Sub-15', 'Organização fictícia') returning id`,
-    [tenantId, season.rows[0]!.id, category.rows[0]!.id],
+    [tenantId, idOf(season), idOf(category)],
   );
   const opponents: string[] = [];
   for (const name of ['Esporte Demo', 'Atlético Exemplo', 'União Fictícia']) {
@@ -86,7 +93,7 @@ export async function seedDemo(db: Queryable, slug = DEMO_SLUG): Promise<{ tenan
       `insert into public.opponents (tenant_id, name, city) values ($1, $2, 'Cidade Demo') returning id`,
       [tenantId, name],
     );
-    opponents.push(r.rows[0]!.id);
+    opponents.push(idOf(r));
   }
   const venue = await db.query<{ id: string }>(
     `insert into public.venues (tenant_id, name, city, pitch_length_m, pitch_width_m, surface)
@@ -101,10 +108,10 @@ export async function seedDemo(db: Queryable, slug = DEMO_SLUG): Promise<{ tenan
         tenantId,
         `Demo x adversário ${i + 1}`,
         `2027-03-${String(7 + i * 7).padStart(2, '0')}T15:00:00-03:00`,
-        venue.rows[0]!.id,
+        idOf(venue),
         opponent,
-        competition.rows[0]!.id,
-        category.rows[0]!.id,
+        idOf(competition),
+        idOf(category),
       ],
     );
   }
@@ -117,7 +124,7 @@ export async function seedDemo(db: Queryable, slug = DEMO_SLUG): Promise<{ tenan
   const squad = await db.query<{ id: string }>(
     `insert into public.squads (tenant_id, season_id, category_id, competition_id, name)
      values ($1, $2, $3, $4, 'Sub-15 Demo') returning id`,
-    [tenantId, season.rows[0]!.id, category.rows[0]!.id, competition.rows[0]!.id],
+    [tenantId, idOf(season), idOf(category), idOf(competition)],
   );
   for (const [i, first] of FIRST_NAMES.entries()) {
     const athlete = await db.query<{ id: string }>(
@@ -131,7 +138,7 @@ export async function seedDemo(db: Queryable, slug = DEMO_SLUG): Promise<{ tenan
         i % 4 === 0 ? 'esquerdo' : 'direito',
       ],
     );
-    const id = athlete.rows[0]!.id;
+    const id = idOf(athlete);
     await db.query(
       `insert into public.athlete_private (id, tenant_id, birth_date) values ($1, $2, $3)`,
       [id, tenantId, `${2012 + (i % 2)}-${String((i % 12) + 1).padStart(2, '0')}-15`],
@@ -146,7 +153,7 @@ export async function seedDemo(db: Queryable, slug = DEMO_SLUG): Promise<{ tenan
     }
     await db.query(
       `insert into public.squad_entries (tenant_id, squad_id, athlete_id, shirt_number) values ($1, $2, $3, $4)`,
-      [tenantId, squad.rows[0]!.id, id, i + 1],
+      [tenantId, idOf(squad), id, i + 1],
     );
   }
   return { tenantId };
