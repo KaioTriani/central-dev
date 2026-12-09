@@ -34,12 +34,12 @@ Os testes de banco não precisam de Docker: rodam num Postgres real compilado pa
 
 Copie `.env.example` para `apps/web/.env.local` e preencha. Segredos nunca entram no código nem no Git.
 
-| Variável | Onde | Para quê |
-|---|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | navegador e servidor | URL do projeto Supabase (região São Paulo) |
+| Variável                        | Onde                 | Para quê                                         |
+| ------------------------------- | -------------------- | ------------------------------------------------ |
+| `NEXT_PUBLIC_SUPABASE_URL`      | navegador e servidor | URL do projeto Supabase (região São Paulo)       |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | navegador e servidor | chave pública; o acesso real é decidido pelo RLS |
-| `SUPABASE_SERVICE_ROLE_KEY` | só servidor | operações de super-admin e jobs auditados |
-| `NEXT_PUBLIC_APP_URL` | navegador e servidor | links de convite e de consentimento |
+| `SUPABASE_SERVICE_ROLE_KEY`     | só servidor          | operações de super-admin e jobs auditados        |
+| `NEXT_PUBLIC_APP_URL`           | navegador e servidor | links de convite e de consentimento              |
 
 ## Banco de dados
 

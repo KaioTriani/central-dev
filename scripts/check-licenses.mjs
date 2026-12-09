@@ -3,7 +3,15 @@
 import { execSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const FORBIDDEN = [/AGPL/i, /(^|[^L])GPL/i, /SSPL/i, /BUSL/i, /Commons-Clause/i, /NC\b/, /non-?commercial/i];
+const FORBIDDEN = [
+  /AGPL/i,
+  /(^|[^L])GPL/i,
+  /SSPL/i,
+  /BUSL/i,
+  /Commons-Clause/i,
+  /NC\b/,
+  /non-?commercial/i,
+];
 // Exceções revisadas: nome do pacote -> motivo. Revisar a cada atualização.
 const REVIEWED = {};
 
