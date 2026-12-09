@@ -79,8 +79,14 @@ describe('isolamento entre clubes', () => {
         [b.tenantId],
       );
       const row = { ...source.rows[0]!.row };
-      if (table === 'audit_log') delete row.id;
-      else row.id = uuid();
+      const identity = await db.query(
+        `select 1 from information_schema.columns
+         where table_schema = 'public' and table_name = $1 and column_name = 'id' and is_identity = 'YES'`,
+        [table],
+      );
+      if (identity.rows.length > 0) delete row.id;
+      // athlete_private usa o id do atleta como chave: mantém o de B (o RLS é checado antes da chave única)
+      else if (table !== 'athlete_private') row.id = uuid();
       if ('user_id' in row && table === 'memberships') row.user_id = a.users.admin;
 
       const cols = Object.keys(row).join(', ');

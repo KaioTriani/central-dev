@@ -65,9 +65,10 @@ erDiagram
 
 | Tabela | Campos principais | Notas |
 |---|---|---|
-| `athletes` | tenant_id, full_name, display_name (apelido), birth_date, dominant_foot, primary_position, secondary_positions[], height_cm, characteristics (texto), photo_url, **privacy_public_name** (completo, apelido, iniciais, oculto), **privacy_public_photo** (bool), status (ativo, inativo, exclusão solicitada) | Sem CPF, endereço ou dados de saúde no MVP (coleta mínima) |
-| `guardians` | tenant_id, full_name, email, phone, relationship | Responsável legal |
-| `guardian_links` | athlete_id, guardian_id, is_legal_guardian | |
+| `athletes` | tenant_id, full_name, display_name (apelido), dominant_foot, primary_position, secondary_positions[], height_cm, characteristics (texto), photo_url, **privacy_public_name** (completo, apelido, iniciais, oculto), **privacy_public_photo** (bool), status (ativo, inativo, exclusão solicitada) | Sem CPF, endereço ou dados de saúde no MVP (coleta mínima) |
+| `athlete_private` | id (= athlete_id), tenant_id, birth_date | Dados pessoais separados do perfil esportivo: o RLS é por linha, então a restrição por perfil (`athletes.personal.view`) é feita por tabela |
+| `guardians` | tenant_id, full_name, email, phone | Responsável legal |
+| `guardian_links` | athlete_id, guardian_id, relationship, is_legal_guardian | |
 | `consents` | tenant_id, athlete_id, guardian_id, scope (cadastro, imagem_interna, imagem_publica, video_analise, ia_visao), granted (bool), method (assinatura digital, termo físico digitalizado), document_url, granted_at, revoked_at, version_of_terms | Uma linha por escopo e versão do termo. Sem consentimento de `cadastro`, o atleta não pode ser escalado |
 | `squads` | tenant_id, season_id, category_id, competition_id opcional, name | **Elenco vivo**: o mesmo atleta pode estar em vários elencos e sair de um sem perder histórico |
 | `squad_entries` | squad_id, athlete_id, shirt_number, joined_on, left_on, status | Número da camisa é por elenco, não do atleta |

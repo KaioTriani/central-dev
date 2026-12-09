@@ -141,6 +141,50 @@ export async function seedTenant(db: PGlite, label: string): Promise<SeededTenan
     category_id: categoryId,
   });
 
+  // Atletas: nomes claramente sintéticos, só para testes.
+  const athleteId = await insert('athletes', {
+    full_name: `Atleta Sintético ${label}`,
+    display_name: `Sintético ${label}`,
+  });
+  await db.query(
+    `insert into public.athlete_private (id, tenant_id, birth_date) values ($1, $2, '2012-05-10')`,
+    [athleteId, tenantId],
+  );
+  rows.athlete_private = athleteId;
+  const guardianId = await insert('guardians', {
+    full_name: `Responsável Sintético ${label}`,
+    email: `responsavel.${slug}@teste.local`,
+  });
+  await insert('guardian_links', {
+    athlete_id: athleteId,
+    guardian_id: guardianId,
+    relationship: 'mãe',
+  });
+  await insert('consents', {
+    athlete_id: athleteId,
+    guardian_id: guardianId,
+    scope: 'cadastro',
+    granted: true,
+    method: 'termo_digitalizado',
+    terms_version: 'teste-1',
+  });
+  const squadId = await insert('squads', {
+    season_id: seasonId,
+    category_id: categoryId,
+    name: 'Sub-15 2027',
+  });
+  await insert('squad_entries', { squad_id: squadId, athlete_id: athleteId, shirt_number: 10 });
+  await insert('data_subject_requests', {
+    athlete_id: athleteId,
+    type: 'acesso',
+    requested_by_name: 'Responsável Sintético',
+  });
+  const log = await db.query<{ id: number }>(
+    `insert into public.access_logs (tenant_id, athlete_id, action) values ($1, $2, 'view') returning id`,
+    [tenantId, athleteId],
+  );
+  rows.access_logs = String(log.rows[0]!.id);
+
   // memberships e audit_log já têm linhas criadas acima
   const membership = await db.query<{ id: string }>(
     `select id from public.memberships where tenant_id = $1 limit 1`,
@@ -189,4 +233,19 @@ export async function tryQuery(
     const err = e as { code?: string; message: string };
     return { ok: false, code: err.code, message: err.message };
   }
+}
+
+/** Como asUser, mas confirma a transação (para testar efeitos que precisam persistir). */
+export async function asUserCommitted<T>(
+  db: PGlite,
+  userId: string,
+  fn: (tx: Transaction) => Promise<T>,
+): Promise<T> {
+  return db.transaction(async (tx) => {
+    await tx.query(`select set_config('request.jwt.claim.sub', $1, true)`, [userId]);
+    await tx.exec('set local role authenticated');
+    const result = await fn(tx);
+    await tx.exec('reset role');
+    return result;
+  });
 }

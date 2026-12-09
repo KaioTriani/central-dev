@@ -32,7 +32,8 @@ Legenda: ✅ permitido · 👁 só leitura · ⚙ só nas partidas designadas ·
 | Calendário | ✅ | ✅ | ✅ | ✅ | ✅ | 👁 | 👁 | 👁 |
 | Comissão técnica | ✅ | 👁 | 👁 | 👁 | 👁 | 👁 | ❌ | ❌ |
 | **Atletas** | | | | | | | | |
-| Ver perfil esportivo (nome, posição, números) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 👁¹ | ⚙² |
+| Ver atleta pelo nome público (respeita a privacidade) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 👁¹ | ⚙² |
+| Ver perfil esportivo completo (nome, posição, números) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ⚙² |
 | Ver data de nascimento e responsáveis | ✅ | 👁 | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Criar e editar atleta | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Registrar e revogar consentimento | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |

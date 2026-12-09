@@ -29,7 +29,8 @@ const TABLE = {
   'catalog.staff.view': [S, L, L, L, L, L, N, N],
   'catalog.staff.edit': [S, N, N, N, N, N, N, N],
   // Atletas
-  'athletes.sport.view': [S, S, S, S, S, S, L, D],
+  'athletes.public.view': [S, S, S, S, S, S, L, D],
+  'athletes.sport.view': [S, S, S, S, S, S, N, D],
   'athletes.personal.view': [S, L, N, N, N, N, N, N],
   'athletes.edit': [S, S, N, N, N, N, N, N],
   'athletes.consent.manage': [S, N, N, N, N, N, N, N],

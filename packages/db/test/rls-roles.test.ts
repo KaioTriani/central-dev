@@ -70,6 +70,25 @@ const PROBES: Partial<Record<Action, Probe>> = {
   }),
   'catalog.staff.view': selectProbe('staff_members'),
   'catalog.staff.edit': insertProbe('staff_members', { name: 'Nova pessoa', function: 'Auxiliar' }),
+  'athletes.public.view': selectProbe('athletes_public'),
+  'athletes.sport.view': selectProbe('athletes'),
+  'athletes.personal.view': selectProbe('athlete_private'),
+  'athletes.edit': insertProbe('athletes', { full_name: 'Atleta Sintético Novo' }),
+  'athletes.consent.manage': async (tx, s) =>
+    insertProbe('consents', {
+      athlete_id: s.rows.athletes,
+      scope: 'imagem_interna',
+      granted: true,
+      method: 'termo_digitalizado',
+      terms_version: 'teste-1',
+    })(tx, s),
+  'athletes.squad.manage': async (tx, s) =>
+    insertProbe('squads', {
+      season_id: s.rows.seasons,
+      category_id: s.rows.categories,
+      name: 'Outro elenco',
+    })(tx, s),
+  'athletes.erasure.handle': selectProbe('data_subject_requests'),
 };
 
 describe('banco aplica a matriz de permissões', () => {
