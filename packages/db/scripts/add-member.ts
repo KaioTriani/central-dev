@@ -1,5 +1,6 @@
 /**
- * Dá acesso a um usuário que já fez login ao menos uma vez.
+ * Dá acesso a um usuário. Se a pessoa ainda não tem conta, cria um convite pendente
+ * e ela entra pelo link de e-mail em /entrar (o convite é aceito no primeiro login).
  * Uso: pnpm --filter @central/db member:add <email> <slug-do-clube> [perfil]
  *      pnpm --filter @central/db member:add <email> --super-admin
  * Serve para o primeiro admin de cada clube; depois, o admin convida pela interface.
@@ -20,10 +21,27 @@ try {
     [email],
   );
   const userId = user.rows[0]?.id;
-  if (!userId)
-    throw new Error(`Nenhum usuário com o e-mail ${email}. A pessoa precisa entrar uma vez antes.`);
 
-  if (target === '--super-admin') {
+  if (!userId) {
+    // Sem conta ainda: cria convite pendente; a pessoa entra pelo link em /entrar.
+    if (target === '--super-admin') {
+      throw new Error('Para super-admin, a pessoa precisa entrar uma vez antes.');
+    }
+    if (!isRole(roleArg)) throw new Error(`Perfil inválido: ${roleArg}`);
+    const tenant = await client.query<{ id: string }>(
+      `select id from public.tenants where slug = $1`,
+      [target],
+    );
+    if (!tenant.rows[0]) throw new Error(`Clube não encontrado: ${target}`);
+    await client.query(
+      `insert into public.memberships (tenant_id, invited_email, role, status)
+       values ($1, lower($2), $3, 'convidado') on conflict do nothing`,
+      [tenant.rows[0].id, email, roleArg],
+    );
+    console.warn(
+      `Convite de ${roleArg} em ${target} criado para ${email}. Entre em /entrar com ele.`,
+    );
+  } else if (target === '--super-admin') {
     await client.query(
       `insert into public.platform_admins (user_id) values ($1) on conflict do nothing`,
       [userId],
