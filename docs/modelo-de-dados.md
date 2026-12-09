@@ -79,7 +79,7 @@ erDiagram
 
 | Tabela | Campos principais | Notas |
 |---|---|---|
-| `matches` | tenant_id, sport_id, sport_definition_version, season_id, category_id, competition_id, squad_id, opponent_id, venue_id, home_or_away, kickoff_at, status (agendada, aquecimento, em_andamento, intervalo, encerrada, cancelada), rules (jsonb: períodos e duração efetivos), overlay_token, public_visibility | |
+| `matches` | tenant_id, sport_id, sport_definition_version, season_id, category_id, competition_id, squad_id, opponent_id, venue_id, home_or_away, kickoff_at, status (agendada, aquecimento, em_andamento, intervalo, encerrada, cancelada), entry_mode (ao_vivo, retroativo), detail_level (placar, participacao, eventos), final_score_home, final_score_away (preenchidos direto no retroativo; no ao vivo, derivados dos eventos), source_note (de onde veio o dado retroativo: súmula, planilha, anotação), rules (jsonb: períodos e duração efetivos), overlay_token, public_visibility | |
 | `match_callups` | match_id, athlete_id, status (convocado, presente, ausente) | |
 | `lineup_slots` | match_id, team (nós, adversário), athlete_id opcional, opponent_player_label opcional, role (titular, reserva), position_code, pitch_x, pitch_y, is_captain, formation_code | Adversário pode ter só número ("Adv 7") |
 | `match_events` | **id (gerado no aparelho)**, tenant_id, match_id, type, team, athlete_id, secondary_athlete_id, period, game_clock_ms, video_time_ms, pitch_x, pitch_y, payload (jsonb por tipo), **origin** (ia, manual, importado), **confidence** (0..1, só IA), **status** (sugerido, confirmado, corrigido, descartado), author_user_id, device_id, device_seq, client_created_at, server_received_at, supersedes_event_id | Append-only. Nunca UPDATE de conteúdo esportivo |

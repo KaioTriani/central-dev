@@ -25,6 +25,7 @@ Marcadas por quem responde: **[Kaio]** ZionHub, **[Clube]** VF4, **[Jurídico]**
 13. **[Clube]** Qual nível de registro querem no primeiro jogo: essencial, intermediário ou completo (com passes)? Sugestão: essencial.
 14. **[Clube]** Duração dos tempos e número de substituições no Paraibano Sub-15 e nas outras competições que disputam (para configurar, não vamos presumir).
 15. **[Clube]** Quando é o próximo jogo oficial ou amistoso que poderia ser o primeiro teste da Fase 2?
+15a. **[Clube]** Quais jogos anteriores querem lançar na Central (quais temporadas e competições)? Onde estão os dados: súmulas oficiais, planilha, anotações da comissão ou vídeos? Têm escalação e autores dos gols, ou só o placar?
 
 ## Vídeo e transmissão
 
