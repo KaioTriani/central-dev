@@ -1,0 +1,25 @@
+{
+  "name": "@central/db",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "gen:grants": "tsx scripts/gen-grants.ts"
+  },
+  "dependencies": {
+    "@central/domain": "workspace:*",
+    "@central/permissions": "workspace:*"
+  },
+  "devDependencies": {
+    "@central/config": "workspace:*",
+    "@electric-sql/pglite": "^0.6.3",
+    "tsx": "^4.23.15"
+  }
+}
