@@ -78,6 +78,7 @@ O MVP termina quando **o VF4 consegue registrar um jogo real inteiro só com o o
 - Overlay público para OBS (browser source), respeitando a privacidade.
 - Dashboard inicial do clube: próximos jogos, últimos resultados, números acumulados.
 - Jogos já disputados (lançamento retroativo): partidas anteriores à plataforma lançadas depois, com o que o clube tiver registrado. O mínimo é data, adversário, competição e placar. Opcionalmente entram quem jogou, minutos, gols, assistências e cartões. Cada jogo mostra o nível de detalhe disponível, e o que não foi registrado aparece como "n/d", nunca como zero.
+- Detecção de jogo ao vivo no canal do clube: a Central recebe o aviso do YouTube (WebSub) quando o canal publica ou inicia uma transmissão e confere o feed público a cada poucos minutos como garantia. A confirmação usa a YouTube Data API oficial (videos.list, 1 unidade de cota). Se o horário bater com uma partida agendada, a transmissão é ligada a ela, o início mostra "Ao vivo agora" com o player oficial incorporado, o operador e a comissão recebem aviso com atalho para o registro ao vivo, e ao fim da live o link do vídeo fica salvo na partida. Nenhum vídeo é baixado (ADR 0007).
 - Lista de partidas com filtros (temporada, competição, adversário) e página de cada jogo, ao vivo ou retroativo, com súmula, escalação e estatísticas.
 - Exportação simples da súmula/estatísticas em PDF.
 
