@@ -95,7 +95,7 @@ Feito e testado (unitários, banco e Playwright): tarefas 1 a 38, com estas obse
 - 29: a regra "pendente não entra em convocação" será aplicada quando a convocação existir (Fase 2).
 
 Pendente:
-- 39: deploy de staging e produção. Depende da escolha de hospedagem (perguntas 5 e 6) e de um projeto Supabase em `sa-east-1`.
+- 39: deploy de staging e produção. Hospedagem decidida em 10/12/2026: Vercel (região São Paulo) e Supabase em São Paulo, com homologação e produção separadas. Código pronto; falta criar contas, projetos e chaves seguindo `docs/deploy.md`.
 - 40: demonstração ao Kaio e ao clube.
 
 ## Estimativa

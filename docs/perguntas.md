@@ -12,7 +12,7 @@ Marcadas por quem responde: **[Kaio]** ZionHub, **[Clube]** VF4, **[Jurídico]**
 ## Hospedagem e custos
 
 5. ⚠ **[Kaio]** Orçamento mensal de infraestrutura nas Fases 1 e 2 (estimativa: US$ 25 a 45)?
-6. ⚠ **[Kaio]** Web na Vercel (região São Paulo) ou numa VPS própria? A Hostinger do site do VF4 não é recomendada para este sistema.
+6. ✅ Respondida em 10/12/2026: Vercel (região São Paulo) com Supabase em São Paulo. Pergunta original: Web na Vercel (região São Paulo) ou numa VPS própria? A Hostinger do site do VF4 não é recomendada para este sistema.
 7. **[Kaio]** Domínio da Central (ex.: subdomínio da ZionHub ou domínio próprio)?
 8. **[Kaio]** Orçamento de GPU para a Fase 4 (estimativa: US$ 5 a 30 por mês no piloto) e se aceita processamento fora do Brasil ou exige `sa-east-1`.
 9. **[Kaio]** Existe um PC com placa de vídeo (RTX 3060 ou superior) disponível que poderia servir de worker local?
